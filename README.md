@@ -17,7 +17,7 @@
 5. [Repository Structure](#-repository-structure)
 6. [Test Suite & Verification Strategy](#-test-suite--verification-strategy)
 7. [Quickstart & Simulation Guide](#-quickstart--simulation-guide)
-8. [Technical Deep-Dive (Interview Notes)](#-technical-deep-dive-interview-notes)
+8. [Verification Architecture & Design Decisions](#-verification-architecture--design-decisions)
 
 ---
 
@@ -182,10 +182,10 @@ graph TD
 
 ```text
 cfs_data_aligner_uvm/
-├── README.md                              # Showcase documentation (this file)
+├── README.md                              # Main architecture & verification guide (this file)
 ├── .gitignore                             # Simulation artifact filter
 ├── docs/                                  # Project Documentation & Specifications
-│   ├── aligner_simplified_guide.md        # 🚀 10-Minute Beginner & Interview Crash Course
+│   ├── aligner_simplified_guide.md        # 🚀 Architectural Walkthrough & Technical Guide
 │   ├── original_datasheet.md              # 📄 Verbatim Datasheet v1.0 (Cristian Slav)
 │   └── CFS_Data_Aligner_Specification.md  # 📐 Hardware & Verification Specification
 ├── rtl/                                   # Synthesizable Verilog RTL source files
@@ -283,19 +283,20 @@ cd sim
 
 ---
 
-## 💡 Technical Deep-Dive (Interview Notes)
+## 💡 Verification Architecture & Design Decisions
 
-### 1. Why is an Explicit Predictor used instead of Auto-Prediction?
+### 1. Rationale for Explicit Prediction vs Auto-Prediction
 In complex protocols like APB with illegal access rejection, a write operation to `CTRL` with invalid parameters (e.g. `OFFSET + SIZE > DATA_WIDTH`) causes the hardware to assert `PSLVERR` and discard the write. Standard UVM auto-prediction would optimistically update the RAL mirror. The custom `cfs_algn_reg_predictor` intercepts the bus response and only commits updates if `operation.status == UVM_IS_OK`, while reporting verification errors on unexpected bus status.
 
-### 2. How is In-Flight Backpressure Verified?
+### 2. In-Flight Backpressure & Flow Control Verification
 The testbench configures the `md_tx_agent` in slave mode with randomized `md_tx_ready` latency. When the slave asserts backpressure (`md_tx_ready = 0`), the DUT accumulates data in the `tx_fifo` until full, which in turn stalls `cfs_ctrl` and backpressures `rx_fifo`. The scoreboard ensures that zero transactions are dropped or corrupted during backpressure transitions.
 
-### 3. Modular VIP Architecture
+### 3. Modular VIP Architecture & Reusability
 Both the APB VIP and MD Streaming VIP inherit from a clean base architecture (`uvm_ext_agent`, `uvm_ext_driver`, `uvm_ext_monitor`), enabling reusable factory overrides, standardized reset handling (`uvm_ext_reset_handler`), and independent active/passive agent instantiation.
 
 ---
 
 ## 👨‍💻 Author & Acknowledgements
-* **Verification Architecture & Modularization**: Developed and packaged for professional presentation.
+* **Verification Architecture & Modularization**: Developed and verified using SystemVerilog and UVM 1.2.
 * **Original RTL & Base Concept**: Inspired by Cristian Florin Slav's *Design Verification with SystemVerilog & UVM*.
+

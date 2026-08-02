@@ -1,7 +1,7 @@
-# The Complete Beginner-Friendly Guide & Refresher: CFS Data Aligner & UVM Verification
+# CFS Data Aligner: Architectural Walkthrough & Verification Guide
 
-> **Read this if you need to understand the entire project from scratch in 10 minutes.**
-> Written as a clear, step-by-step conceptual walkthrough, architecture explanation, and interview refresher.
+> **A comprehensive technical reference for the Streaming Data Aligner RTL and UVM testbench.**
+> Explains the hardware datapath, register map rules, and verification environment architecture from the ground up.
 
 ---
 
@@ -184,38 +184,38 @@ Here is how the testbench verifies the DUT:
 
 ---
 
-## 🎯 5. Top 10 Interview Questions & Bulletproof Answers
+## 💡 5. Verification Architecture FAQs & Design Deep-Dive
 
-### Q1: Can you walk me through your CFS Data Aligner project?
-> **Answer**: "I designed and verified a parameterizable SystemVerilog Data Aligner that receives unaligned streaming data over a custom Memory Data (MD) protocol and repacks it into aligned words based on runtime APB configurations. On the verification side, I built an enterprise-grade UVM 1.2 testbench featuring reusable APB and MD VIPs, a UVM RAL register model with an explicit predictor for illegal access checking, a bit-accurate golden reference model, an in-flight scoreboard, and functional coverage models."
+### Q1: What is the core functionality and verification goal of the Aligner?
+The design receives unaligned streaming data over a custom Memory Data (MD) protocol and repacks it into aligned words based on runtime APB configurations. On the verification side, the goal is 100% functional coverage and bug-free data integrity across all permutations of unaligned inputs, dynamic APB reconfigurations, FIFO backpressure, and error injection.
 
-### Q2: Why did you use an Explicit Predictor instead of auto-prediction in RAL?
-> **Answer**: "Because the hardware actively rejects illegal configurations with an APB `pslverr` (for instance, when `OFFSET + SIZE > DATA_WIDTH` or when attempting to write to read-only `STATUS`). Standard UVM auto-prediction assumes every write succeeds and updates the mirror immediately. Our custom explicit predictor checks `operation.status == UVM_IS_OK` before updating the mirror, correctly preserving the previous register value on rejected accesses."
+### Q2: Why is an Explicit Predictor used instead of auto-prediction in UVM RAL?
+Because the hardware actively rejects illegal configurations with an APB `pslverr` (for instance, when `OFFSET + SIZE > DATA_WIDTH` or when attempting to write to read-only `STATUS`). Standard UVM auto-prediction assumes every write succeeds and updates the mirror immediately. Our custom explicit predictor checks `operation.status == UVM_IS_OK` before updating the mirror, correctly preserving the previous register value on rejected accesses.
 
-### Q3: How did you verify flow control and backpressure?
-> **Answer**: "The MD TX VIP was instantiated in slave mode with configurable response sequences (`cfs_md_sequence_slave_response`). By randomizing the `ready` assertion latency, the slave simulated a busy memory bus. This forced the DUT's TX FIFO to fill up, stalled the alignment FSM, and in turn backed up the RX FIFO. The scoreboard verified that during full backpressure, not a single valid byte was corrupted, duplicated, or dropped."
+### Q3: How is flow control and in-flight backpressure verified?
+The MD TX VIP is instantiated in slave mode with configurable response sequences (`cfs_md_sequence_slave_response`). By randomizing the `ready` assertion latency, the slave simulates a busy memory bus. This forces the DUT's TX FIFO to fill up, stalls the alignment FSM, and in turn backs up the RX FIFO. The scoreboard verifies that during full backpressure, not a single valid byte is corrupted, duplicated, or dropped.
 
-### Q4: How is data dropped and how did you verify that behavior?
-> **Answer**: "Data is dropped under two conditions: (1) if an incoming packet has an illegal `(offset, size)` combination violating the alignment formula, or (2) if the RX FIFO is full and cannot accept incoming data. When dropped, `md_rx_err` is asserted, and the hardware `STATUS.CNT_DROP` saturates at 255. In the testbench, our reference model independently tracks drops, and our `cfs_algn_test_random_rx_err` test injects bad packets to verify saturation and interrupt triggering on `MAX_DROP`."
+### Q4: Under what conditions is data dropped, and how is it tracked?
+Data is dropped under two conditions: (1) if an incoming packet has an illegal `(offset, size)` combination violating the alignment formula, or (2) if the RX FIFO is full and cannot accept incoming data. When dropped, `md_rx_err` is asserted, and the hardware `STATUS.CNT_DROP` saturates at 255. In the testbench, our reference model independently tracks drops, and `cfs_algn_test_random_rx_err` verifies counter saturation and interrupt assertion on `MAX_DROP`.
 
-### Q5: How did you structure your VIPs for reusability?
-> **Answer**: "Both the APB VIP and MD VIP inherit from a base layer (`vip/uvm_ext/`) that implements standardized agent configurations, factory overrides, coverage collectors, and reset handlers. The MD VIP can operate polymorphically as either an active Master (producer) or reactive Slave (consumer) via configuration object flags."
+### Q5: How are the VIPs structured for modularity and reusability?
+Both the APB VIP and MD VIP inherit from a base layer (`vip/uvm_ext/`) that implements standardized agent configurations, factory overrides, coverage collectors, and reset handlers. The MD VIP operates polymorphically as either an active Master (producer) or reactive Slave (consumer) via configuration object flags.
 
-### Q6: What is the 'Magic Formula' for legal data alignment?
-> **Answer**: "$((\text{ALGN\_DATA\_WIDTH}/8) + \text{offset}) \pmod{\text{size}} == 0$. For a 32-bit bus (4 bytes), if offset is 2 and size is 2, $(4 + 2) \% 2 = 0$ (legal). But if offset is 1 and size is 2, $(4 + 1) \% 2 = 1$ (illegal). This ensures valid byte slices tile cleanly across word boundaries without partial byte wraps."
+### Q6: What is the mathematical formula governing legal data alignment?
+$$((\text{ALGN\_DATA\_WIDTH}/8) + \text{offset}) \pmod{\text{size}} == 0$$
+For a 32-bit bus (4 bytes), if offset is 2 and size is 2, $(4 + 2) \% 2 = 0$ (legal). If offset is 1 and size is 2, $(4 + 1) \% 2 = 1$ (illegal). This ensures valid byte slices tile cleanly across word boundaries without partial byte wraps.
 
-### Q7: How did you verify the interrupt generation logic?
-> **Answer**: "The DUT has 5 sticky interrupt sources (RX empty/full, TX empty/full, Max Drop). The testbench verifies that interrupts are edge-triggered (e.g. FIFO level transitioning from 1 to 0 or MAX-1 to MAX), that they latch into `IRQ`, that they are masked appropriately by `IRQEN`, that writing 1 to `IRQ` clears the flag, and that the top-level `irq` pin reflects the bitwise equation."
+### Q7: How is interrupt generation verified?
+The DUT has 5 sticky interrupt sources (RX empty/full, TX empty/full, Max Drop). The testbench verifies that interrupts are edge-triggered (e.g. FIFO level transitioning from 1 to 0 or MAX-1 to MAX), that they latch into `IRQ`, that they are masked appropriately by `IRQEN`, that writing 1 to `IRQ` clears the flag, and that the top-level `irq` pin reflects the bitwise equation.
 
-### Q8: What test scenarios make up your test suite?
-> **Answer**:
-> 1. `cfs_algn_test_base`: Sanity bring-up and reset.
-> 2. `cfs_algn_test_reg_access`: Exhaustive APB register read/write, unmapped address checking, and RO/WO permission verification.
-> 3. `cfs_algn_test_random`: Constrained-random high-volume streaming data with dynamic runtime APB re-configuration and randomized slave backpressure.
-> 4. `cfs_algn_test_random_rx_err`: Error injection to verify drop counting, saturation, and interrupt handling.
+### Q8: What test scenarios make up the verification suite?
+1. `cfs_algn_test_base`: Sanity bring-up and reset.
+2. `cfs_algn_test_reg_access`: Exhaustive APB register read/write, unmapped address checking, and RO/WO permission verification.
+3. `cfs_algn_test_random`: Constrained-random high-volume streaming data with dynamic runtime APB re-configuration and randomized slave backpressure.
+4. `cfs_algn_test_random_rx_err`: Error injection to verify drop counting, saturation, and interrupt handling.
 
-### Q9: How do you handle simulation resets mid-test?
-> **Answer**: "We implemented a custom `uvm_ext_reset_handler` interface. When reset is asserted, the testbench drops active phase objections, clears pending sequence queues, flushes the scoreboard FIFOs, resets the RAL mirror, and re-synchronizes the reference model."
+### Q9: How is on-the-fly reset handled during simulation?
+Through a custom `uvm_ext_reset_handler` interface. When reset is asserted, the testbench drops active phase objections, clears pending sequence queues, flushes scoreboard FIFOs, resets the RAL mirror, and re-synchronizes the reference model.
 
-### Q10: How do you run the testbench on different simulators?
-> **Answer**: "We created a unified `sim/Makefile` with targets for Siemens QuestaSim (`make all TOOL=questa`), Synopsys VCS (`make all TOOL=vcs`), Cadence Xcelium (`make all TOOL=xcelium`), and Xilinx Vivado, alongside a Windows PowerShell runner (`run_sim.ps1`)."
+### Q10: How is cross-simulator compatibility achieved?
+A unified `sim/Makefile` supports Siemens QuestaSim (`make all TOOL=questa`), Synopsys VCS (`make all TOOL=vcs`), Cadence Xcelium (`make all TOOL=xcelium`), and Xilinx Vivado, complemented by a native PowerShell runner (`run_sim.ps1`) for Windows environments.
