@@ -1,0 +1,40 @@
+# ==============================================================================
+# Git Ignore for CFS Data Aligner UVM Repository
+# ==============================================================================
+
+# Simulation Work Directories & Libraries
+work/
+work.*/
+xcelium.d/
+xsim.dir/
+.simvision/
+DVEfiles/
+cov_work/
+cov_html/
+urgReport/
+simv*
+
+# Logs, Transcripts, and Intermediate Files
+logs/
+*.log
+*.jou
+*.pb
+*.key
+*.diag
+transcript
+*.wlf
+*.vcd
+*.vpd
+*.fsdb
+*.vdb
+*.swp
+*.bak
+*~
+
+# OS & Editor specific files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.user
