@@ -184,8 +184,10 @@ graph TD
 cfs_data_aligner_uvm/
 ├── README.md                              # Showcase documentation (this file)
 ├── .gitignore                             # Simulation artifact filter
-├── docs/                                  # Detailed hardware specifications & architecture
-│   └── CFS_Data_Aligner_Specification.md
+├── docs/                                  # Project Documentation & Specifications
+│   ├── aligner_simplified_guide.md        # 🚀 10-Minute Beginner & Interview Crash Course
+│   ├── original_datasheet.md              # 📄 Verbatim Datasheet v1.0 (Cristian Slav)
+│   └── CFS_Data_Aligner_Specification.md  # 📐 Hardware & Verification Specification
 ├── rtl/                                   # Synthesizable Verilog RTL source files
 │   ├── cfs_aligner.v                      # Top-level DUT wrapper
 │   ├── cfs_aligner_core.v                 # Aligner core datapath
