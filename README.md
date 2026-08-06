@@ -133,8 +133,7 @@ cfs_data_aligner_uvm/
 │   └── DUT_Specification.md               # 📄 Aligner Datasheet v1.0 (Cristian Slav)
 ├── uvm_arch/                              # UVM Testbench Architecture & Diagrams
 │   ├── README.md                          # Testbench architecture walkthrough
-│   ├── uvm_tb_architecture.png            # High-resolution UVM architecture diagram
-│   └── uvm_tb_architecture.svg            # Scalable vector graphics diagram
+│   └── uvm_tb_architecture.png            # Original UVM architecture diagram
 ├── rtl/                                   # Synthesizable Verilog RTL source files
 │   ├── cfs_aligner.v                      # Top-level DUT wrapper
 │   ├── cfs_aligner_core.v                 # Aligner core datapath
