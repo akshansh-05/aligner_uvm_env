@@ -108,64 +108,9 @@ Base Address: `0x0000` | Word-Aligned Access: 32-bit (`pslverr` asserted on unma
 
 ## 🧪 Verification Architecture (UVM 1.2)
 
-```mermaid
-graph TD
-    subgraph UVM_TESTBENCH [UVM Testbench Top: testbench.sv]
-        subgraph ENV [cfs_algn_env]
-            subgraph APB_VIP [cfs_apb_agent (Master)]
-                A_DRV[Driver]
-                A_MON[Monitor]
-                A_SQCR[Sequencer]
-                A_COV[Coverage]
-            end
+![UVM Testbench Architecture](uvm_arch/uvm_tb_architecture.png)
 
-            subgraph MD_RX_VIP [cfs_md_agent_master (RX Master)]
-                RX_DRV[Driver]
-                RX_MON[Monitor]
-                RX_SQCR[Sequencer]
-                RX_COV[Coverage]
-            end
-
-            subgraph MD_TX_VIP [cfs_md_agent_slave (TX Slave)]
-                TX_DRV[Driver]
-                TX_MON[Monitor]
-                TX_SQCR[Sequencer]
-                TX_COV[Coverage]
-            end
-
-            subgraph RAL_SUITE [UVM RAL Subsystem]
-                REG_MODEL[cfs_algn_reg_block]
-                PREDICTOR[cfs_algn_reg_predictor]
-                ADAPTER[cfs_apb_reg_adapter]
-            end
-
-            V_SQCR[cfs_algn_virtual_sequencer]
-            SCOREBOARD[cfs_algn_scoreboard]
-            REF_MODEL[cfs_algn_model]
-            ENV_COV[cfs_algn_coverage]
-        end
-    end
-
-    DUT[CFS Aligner RTL]
-
-    A_DRV -->|APB Bus| DUT
-    RX_DRV -->|MD RX Bus| DUT
-    DUT -->|MD TX Bus| TX_MON
-    DUT -->|irq, levels| ENV
-
-    A_MON -->|cfs_apb_item_mon| ADAPTER
-    ADAPTER --> PREDICTOR
-    PREDICTOR --> REG_MODEL
-
-    RX_MON -->|cfs_md_item_mon| REF_MODEL
-    A_MON -->|cfs_apb_item_mon| REF_MODEL
-    TX_MON -->|cfs_md_item_mon| SCOREBOARD
-
-    REF_MODEL -->|expected_items| SCOREBOARD
-    SCOREBOARD -->|Match / Mismatch| ENV_COV
-```
-
-### Verification Components
+### Verification Components & Data Flow
 * **Virtual Sequencer (`cfs_algn_virtual_sequencer`)**: Coordinates simultaneous stimulus generation across the APB agent and MD streaming agents.
 * **Explicit Predictor (`cfs_algn_reg_predictor`)**: Intercepts APB bus transactions, validates register access rules (read-only violations, illegal `CTRL` parameters, unmapped addresses), and keeps the RAL mirror perfectly synchronized.
 * **Golden Reference Model (`cfs_algn_model`)**: Software emulation of the hardware slicing engine and FIFO states.
@@ -184,10 +129,12 @@ graph TD
 cfs_data_aligner_uvm/
 ├── README.md                              # Main architecture & verification guide (this file)
 ├── .gitignore                             # Simulation artifact filter
-├── docs/                                  # Project Documentation & Specifications
-│   ├── aligner_simplified_guide.md        # 🚀 Architectural Walkthrough & Technical Guide
-│   ├── original_datasheet.md              # 📄 Verbatim Datasheet v1.0 (Cristian Slav)
-│   └── CFS_Data_Aligner_Specification.md  # 📐 Hardware & Verification Specification
+├── docs/                                  # Hardware Specifications
+│   └── DUT_Specification.md               # 📄 Aligner Datasheet v1.0 (Cristian Slav)
+├── uvm_arch/                              # UVM Testbench Architecture & Diagrams
+│   ├── README.md                          # Testbench architecture walkthrough
+│   ├── uvm_tb_architecture.png            # High-resolution UVM architecture diagram
+│   └── uvm_tb_architecture.svg            # Scalable vector graphics diagram
 ├── rtl/                                   # Synthesizable Verilog RTL source files
 │   ├── cfs_aligner.v                      # Top-level DUT wrapper
 │   ├── cfs_aligner_core.v                 # Aligner core datapath

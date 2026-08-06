@@ -127,7 +127,7 @@ The Aligner module has several control and status registers accessible through t
 | **RW** | **Readable-Writable**: A register field with this access type can be read and written. |
 | **RO** | **Read-Only**: A write attempt to such a register field will not change its value. |
 | **WO** | **Write-Only**: A read attempt will always return value 0. |
-| **W1C** | **Write-1-Clear**: Can be read. Writing 1 clears the field; writing 0 has no effect. |
+| **W1C** | **Write-1-Clear**: Can be read. Writing 1 clears the register field; writing 0 has no effect. |
 
 ---
 
