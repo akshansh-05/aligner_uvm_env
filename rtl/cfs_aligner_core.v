@@ -230,7 +230,7 @@
       .pclk           (pclk),
 
       .status_cnt_drop(rx_ctrl_2_regs_status_cnt_drop),
-      .clr_cnt_dop    (regs_2_rx_ctrl_ctrl_clr),
+      .clr_cnt_drop   (regs_2_rx_ctrl_ctrl_clr),
 
       .md_rx_clk      (md_rx_clk),
       .md_rx_valid    (md_rx_valid),

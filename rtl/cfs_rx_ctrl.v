@@ -29,7 +29,7 @@
     input                                  preset_n,
     input                                  pclk,
 
-    input                                  clr_cnt_dop,
+    input                                  clr_cnt_drop,
 
     output wire[STATUS_CNT_DROP_WIDTH-1:0] status_cnt_drop,
 
@@ -67,8 +67,8 @@
       .o  (status_cnt_drop)
     );
 
-    always@(posedge md_rx_clk or negedge preset_n or posedge clr_cnt_dop) begin
-      if(!preset_n | clr_cnt_dop) begin
+    always@(posedge md_rx_clk or negedge preset_n or posedge clr_cnt_drop) begin
+      if(!preset_n | clr_cnt_drop) begin
         md_rx_clk_status_cnt_drop <= 0;
       end
       else begin
