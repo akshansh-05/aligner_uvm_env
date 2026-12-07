@@ -70,7 +70,7 @@ module testbench();
   end
   
   //Instantiate the DUT
-  cfs_aligner dut(
+  cfs_aligner #(.ALGN_DATA_WIDTH(ALGN_DATA_WIDTH)) dut(
     .clk(    clk),
     .reset_n(apb_if.preset_n),
     
